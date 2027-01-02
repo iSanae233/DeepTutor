@@ -2,12 +2,13 @@
 
 import { useEffect } from "react";
 import { browserStorage } from "@/shared/storage";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export const SETTINGS_RETURN_KEY = "deeptutor:settings-return";
 
 /** Session-only navigation state; never touches a user's configuration. */
 export default function SettingsReturnTracker() {
+  const router = useRouter();
   const pathname = usePathname();
   // Some pages name their record in the query (a partner's conversation).
   const search = useSearchParams();
@@ -34,6 +35,13 @@ export default function SettingsReturnTracker() {
     } catch {
       /* Storage can be disabled. Returning home remains available. */
     }
-  }, [pathname, search]);
+    const openSettings = (event: Event) => {
+      event.preventDefault();
+      if (!document.querySelector('[aria-modal="true"]')) router.push("/settings");
+    };
+    window.addEventListener("deeptutor:open-settings", openSettings);
+    return () =>
+      window.removeEventListener("deeptutor:open-settings", openSettings);
+  }, [pathname, router, search]);
   return null;
 }

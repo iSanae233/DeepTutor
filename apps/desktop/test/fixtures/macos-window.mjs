@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { app, nativeTheme } from "electron";
+import { app, Menu, nativeTheme } from "electron";
 import { once } from "node:events";
 import { mkdir, writeFile, rename } from "node:fs/promises";
 import path from "node:path";
@@ -32,6 +32,15 @@ async function verify() {
   if (!window.isVisible()) await once(window, "show");
   assert.equal(window.isVisible(), true);
   assert.equal(nativeTheme.themeSource, "dark");
+  const items = Menu.getApplicationMenu().items[0].submenu.items;
+  assert.deepEqual(items.map(item => item.role || item.type), [
+    "normal", "separator", "normal", "separator", "services", "separator",
+    "hide", "hideothers", "unhide", "separator", "quit",
+  ]);
+  assert.equal(items[2].label, "Settings…");
+  assert.equal(items[2].accelerator, "CmdOrCtrl+,");
+  assert.equal(items[2].enabled, false);
+  assert.ok(items[4].submenu);
   for (const theme of ["system", "light"]) {
     await writeFile(preferences + ".tmp", JSON.stringify({ theme }));
     await rename(preferences + ".tmp", preferences);

@@ -213,8 +213,10 @@ function publish() {
 }
 
 function status(next) {
+  const wasReady = webViewReady();
   state = { ...state, ...next };
   if (next.phase && next.phase !== 'ready') hideContent();
+  if (process.platform === 'darwin' && wasReady !== webViewReady()) buildMenu();
   publish();
 }
 
@@ -581,6 +583,22 @@ async function applyUiLayoutPreference(nextLayout) {
 
 function openSettingsPage() {
   if (!webViewReady() || !state.url) return;
+  if (process.platform === 'darwin') {
+    showWindow();
+    view.webContents.focus();
+    // Older cores use a sidebar link or the Focus shortcut. Never reload a draft.
+    void view.webContents.executeJavaScript(`(() => {
+      if (document.querySelector('[aria-modal="true"]')) return;
+      if (['settings', 'login', 'register'].includes(location.pathname.split('/')[1])) return;
+      if (!window.dispatchEvent(new Event('deeptutor:open-settings', { cancelable: true }))) return;
+      const link = document.querySelector('a:is(.dt-sidebar-settings, .dt-nav-icon)[href="/settings"]');
+      if (link) link.click();
+      else window.dispatchEvent(new KeyboardEvent('keydown', {
+        key: ',', code: 'Comma', metaKey: true, cancelable: true,
+      }));
+    })()`).catch(console.error);
+    return;
+  }
   const target = new URL('/settings', state.url).href;
   if (!view.webContents.getURL().startsWith(target)) {
     void view.webContents.loadURL(target).catch(console.error);
@@ -971,6 +989,10 @@ function buildMenu() {
         ]
       : [
           about,
+          { type: 'separator' },
+          settingsItem,
+          { type: 'separator' },
+          { role: 'services', label: t('services'), submenu: [] },
           { type: 'separator' },
           { role: 'hide', label: t('hide') }, { role: 'hideOthers', label: t('hideOthers') }, { role: 'unhide', label: t('showAll') },
           { type: 'separator' },
