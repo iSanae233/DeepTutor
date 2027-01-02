@@ -26,10 +26,20 @@ import {
   regionUrl,
   resolveQuickPresetRegion,
 } from './quick-setup-presets'
+import { formatProviderLabel } from './provider-branding'
 import { randomUuid } from './random-uuid'
 import { voiceModelOptions } from './voice-settings'
 
 type Providers = Record<ServiceName, ProviderOption[]>
+
+/** Keep subscription labels in the catalog, separate from saved account names. */
+export function catalogLabel({ value, label }: ProviderOption, language: string): string {
+  if (value === 'claude_code' && label === 'Claude Code (subscription)')
+    return 'Claude Code (Subscription)'
+  if (value === 'openai_codex' && label === 'OpenAI Codex')
+    return 'OpenAI Codex (ChatGPT Subscription)'
+  return formatProviderLabel(value, label, language)
+}
 
 /** One vendor as the provider picker lists it. */
 export type ProviderCatalogOption = ProviderOption & {

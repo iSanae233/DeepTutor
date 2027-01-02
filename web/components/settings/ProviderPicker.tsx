@@ -6,11 +6,10 @@ import { ArrowLeft, ChevronRight, Ellipsis } from 'lucide-react'
 import ProviderIcon from '@/components/common/ProviderIcon'
 import {
   formatConfiguredProviderName,
-  formatProviderLabel,
   providerBadge,
 } from '@/lib/provider-branding'
 import type { ServiceName } from '@/lib/model-catalog-types'
-import type { ProviderCatalogOption } from '@/lib/provider-catalog'
+import { catalogLabel, type ProviderCatalogOption } from '@/lib/provider-catalog'
 import type { ProviderSource } from '@/lib/provider-registry'
 import { registryButton } from './RegistryControls'
 import { inputClass, selectClass } from './shared'
@@ -78,7 +77,7 @@ export function ProviderPicker({
       label:
         option.value === 'custom'
           ? t('Custom')
-          : formatProviderLabel(option.value, option.label, uiLanguage),
+          : catalogLabel(option, uiLanguage),
     }))
     .filter(({ option, label }) => {
       const inCategory =

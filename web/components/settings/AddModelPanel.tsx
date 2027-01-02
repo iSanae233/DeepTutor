@@ -6,9 +6,10 @@ import { useTranslation } from 'react-i18next'
 import ProviderIcon from '@/components/common/ProviderIcon'
 import { useSettings } from '@/features/settings/store/SettingsStore'
 import type { Discovery, ServiceName } from '@/lib/model-catalog-types'
-import { formatConfiguredProviderName, formatProviderLabel } from '@/lib/provider-branding'
+import { formatConfiguredProviderName } from '@/lib/provider-branding'
 import { ownConnection, reusableSources } from '@/lib/own-connection'
 import {
+  catalogLabel,
   connectionFields,
   connectionProblem,
   defaultBaseUrl,
@@ -87,7 +88,7 @@ export function AddModelPanel({
     : vendor &&
       (vendor.value === 'custom'
         ? t('Custom')
-        : formatProviderLabel(vendor.value, vendor.label, uiLanguage))
+        : catalogLabel(vendor, uiLanguage))
   return (
     <section aria-label={title} className={`min-w-0 space-y-5 p-5 ${subPanelClass}`}>
       <div className="flex flex-wrap items-center justify-between gap-3">

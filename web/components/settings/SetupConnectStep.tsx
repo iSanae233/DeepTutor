@@ -6,8 +6,9 @@ import { useTranslation } from 'react-i18next'
 import ProviderIcon from '@/components/common/ProviderIcon'
 import { useSettings } from '@/features/settings/store/SettingsStore'
 import type { Discovery } from '@/lib/model-catalog-types'
-import { formatConfiguredProviderName, formatProviderLabel } from '@/lib/provider-branding'
+import { formatConfiguredProviderName } from '@/lib/provider-branding'
 import {
+  catalogLabel,
   connectionFields,
   connectionProblem,
   defaultBaseUrl,
@@ -66,7 +67,7 @@ export function SetupConnectStep({
   const label =
     option.value === 'custom'
       ? t('Custom')
-      : formatProviderLabel(option.value, option.label, uiLanguage)
+      : catalogLabel(option, uiLanguage)
   const [values, setValues] = useState<ConnectionValues>(() =>
     source
       ? sourceValues(source, option)

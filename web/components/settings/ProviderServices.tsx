@@ -3,7 +3,7 @@
 import { useTranslation } from 'react-i18next'
 import { useSettings, type ServiceName } from '@/features/settings/store/SettingsStore'
 import type { ProviderServiceOverrides } from '@/lib/model-catalog-types'
-import { formatProviderLabel } from '@/lib/provider-branding'
+import { catalogLabel } from '@/lib/provider-catalog'
 import {
   PROVIDER_SERVICES,
   SERVICE_TITLES,
@@ -106,7 +106,7 @@ export function ProviderServices({
                         )}
                         {options.map(option => (
                           <option key={option.value} value={option.value}>
-                            {formatProviderLabel(option.value, option.label, uiLanguage)}
+                            {catalogLabel(option, uiLanguage)}
                           </option>
                         ))}
                       </select>
